@@ -24,3 +24,31 @@
     U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215,
     U+FEFF, U+FFFD;
 }
+
+/* Persian/Arabic glyphs (Vazirmatn, OFL) under the card families' own names,
+   so SVG text and canvas measuring both pick them up. The weight descriptor
+   must match the Latin face of the same family. */
+@font-face {
+  font-family: "BebasNeueRegular";
+  font-weight: 700;
+  font-display: swap;
+  src: url("/fonts/Vazirmatn-Bold.woff2") format("woff2");
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-08FF, U+200C-200F, U+FB50-FDFF,
+    U+FE70-FEFC;
+}
+@font-face {
+  font-family: "ArchivoNarrow";
+  font-weight: normal;
+  font-display: swap;
+  src: url("/fonts/Vazirmatn-Regular.woff2") format("woff2");
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-08FF, U+200C-200F, U+FB50-FDFF,
+    U+FE70-FEFC;
+}
+@font-face {
+  font-family: "LeagueGothic";
+  font-weight: normal;
+  font-display: swap;
+  src: url("/fonts/Vazirmatn-Regular.woff2") format("woff2");
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-08FF, U+200C-200F, U+FB50-FDFF,
+    U+FE70-FEFC;
+}

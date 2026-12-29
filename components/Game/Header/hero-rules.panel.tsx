@@ -9,6 +9,7 @@ import {
   PoolType,
   hasSidekick,
 } from "@/components/DeckPool/PoolFns";
+import { isRtlText } from "@/components/CardFactory/card.helpers";
 
 /**
  * Persistent hero-rules panel for the sandbox HUD (issue #474).
@@ -153,6 +154,9 @@ const Section = ({
   <Box>
     <SectionHeading>{title}</SectionHeading>
     <Text
+      dir="auto"
+      // the family that carries the Persian/Arabic face (styles/fonts.css)
+      fontFamily={isRtlText(body) ? "ArchivoNarrow, sans-serif" : undefined}
       fontSize="0.8rem"
       whiteSpace="pre-wrap"
       opacity={muted ? 0.55 : 0.9}

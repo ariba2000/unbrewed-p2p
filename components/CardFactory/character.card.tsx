@@ -7,6 +7,7 @@ import {
   actions,
   cardStyles,
   cardConstants as conprops,
+  isRtlText,
   MeasureCanvas,
 } from "./card.helpers";
 
@@ -160,9 +161,16 @@ const CornerLabel = ({ text }: { text: string }) => (
   </text>
 );
 
+/** Where a line starts, and which way it runs, for its script. */
+const lineStart = (lines: string[]) =>
+  isRtlText(...lines)
+    ? { x: innerW - pad, direction: "rtl" }
+    : { x: pad, direction: undefined };
+
 const BodyText = ({ block, y }: { block: Block; y: number }) =>
   block.lines.length ? (
     <text
+      direction={lineStart(block.lines).direction}
       y={y}
       style={{
         fill: "#fff",
@@ -171,7 +179,11 @@ const BodyText = ({ block, y }: { block: Block; y: number }) =>
       }}
     >
       {block.lines.map((line, i) => (
-        <tspan key={i} x={pad} dy={i ? block.size * 1.15 : 0}>
+        <tspan
+          key={i}
+          x={lineStart(block.lines).x}
+          dy={i ? block.size * 1.15 : 0}
+        >
           {line}
         </tspan>
       ))}
@@ -250,9 +262,14 @@ export const CharacterCardSvg = ({
         y={panelY}
         style={cardStyles.bottomPanelStyle}
       />
-      <text style={cardStyles.titleTextStyle} y={panelY} dy="6">
+      <text
+        direction={lineStart(titleLines).direction}
+        style={cardStyles.titleTextStyle}
+        y={panelY}
+        dy="6"
+      >
         {titleLines.map((line, i) => (
-          <tspan key={i} x={pad} dy="6">
+          <tspan key={i} x={lineStart(titleLines).x} dy="6">
             {line}
           </tspan>
         ))}
@@ -311,9 +328,13 @@ export const RuleCardSvg = ({
   return (
     <Frame idPrefix={idPrefix} width={width} height={height}>
       <rect width={innerW} height={innerH} style={cardStyles.bottomPanelStyle} />
-      <text style={cardStyles.titleTextStyle} y={3}>
+      <text
+        direction={lineStart(titleLines).direction}
+        style={cardStyles.titleTextStyle}
+        y={3}
+      >
         {titleLines.map((line, i) => (
-          <tspan key={i} x={pad} dy="6">
+          <tspan key={i} x={lineStart(titleLines).x} dy="6">
             {line}
           </tspan>
         ))}

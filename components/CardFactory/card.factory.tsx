@@ -7,6 +7,7 @@ import {
   cardStyles,
   cardConstants as conprops,
   getMeasureCanvas,
+  isRtlText,
   MeasureCanvas,
   roundNumber,
 } from "./card.helpers";
@@ -30,9 +31,34 @@ const CardFactoryBase: React.FC<{ card: DeckImportCardType }> = ({
     setCanvas(getMeasureCanvas());
   }, [canvas]);
 
+  // The Arabic-script font only downloads once something uses it, so a first
+  // measurement can run against a fallback font: measure again when it lands.
+  const [fontLoads, setFontLoads] = useState(0);
+  useEffect(() => {
+    if (!card || typeof document === "undefined" || !document.fonts) return;
+    const text = [
+      card.title,
+      card.basicText,
+      card.immediateText,
+      card.duringText,
+      card.afterText,
+    ].join(" ");
+    if (!isRtlText(text)) return;
+    let alive = true;
+    Promise.all([
+      document.fonts.load("5px BebasNeueRegular", text),
+      document.fonts.load("3.3px ArchivoNarrow", text),
+    ])
+      .then(() => alive && setFontLoads((n) => n + 1))
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, [card]);
+
   const props = useMemo(
     () => (canvas && card ? calculateProps(card, canvas) : undefined),
-    [card, canvas],
+    [card, canvas, fontLoads],
   );
 
   if (!props || !card) return <div />;
@@ -119,6 +145,11 @@ export const CardSvg: React.FC<{
   // Top-panel window (root svg coords), used by htmlArt to punch the art hole.
   const winR = b + props.topPanelWidth;
   const winB = b + roundNumber(props.topPanelHeight, 2);
+  // Right-to-left text starts at the right padding instead of the left one.
+  const textX = props.rtl
+    ? props.bottomPanelWidth - conprops.bottomPanelPadding
+    : conprops.bottomPanelPadding;
+  const direction = props.rtl ? "rtl" : undefined;
   return (
     <Fragment>
       <svg
@@ -249,9 +280,14 @@ export const CardSvg: React.FC<{
             y={props.bottomPanelY}
             style={cardStyles.bottomPanelStyle}
           />
-          <text style={cardStyles.titleTextStyle} y={props.bottomPanelY} dy="6">
+          <text
+            direction={direction}
+            style={cardStyles.titleTextStyle}
+            y={props.bottomPanelY}
+            dy="6"
+          >
             {props.wrapCardTitle.map((line, index) => (
-              <tspan key={index} x={conprops.bottomPanelPadding} dy="6">
+              <tspan key={index} x={textX} dy="6">
                 {line}
               </tspan>
             ))}
@@ -274,6 +310,7 @@ export const CardSvg: React.FC<{
               size the black panel (actions.bottomPanelHeight). */}
           {props.wrapBasicText.length > 0 ? (
             <text
+              direction={direction}
               style={props.bodyTextStyle}
               y={
                 props.bottomPanelY +
@@ -284,7 +321,7 @@ export const CardSvg: React.FC<{
               {props.wrapBasicText.map((line, index) => (
                 <tspan
                   dy={props.bodyTextStyle.fontSize * 1.1}
-                  x={conprops.bottomPanelPadding}
+                  x={textX}
                   key={index}
                 >
                   {line}
@@ -297,6 +334,7 @@ export const CardSvg: React.FC<{
 
           {!props.isScheme && props.wrapImmediateText.length > 0 ? (
             <text
+              direction={direction}
               style={props.bodyTextStyle}
               y={
                 props.bottomPanelY +
@@ -307,7 +345,7 @@ export const CardSvg: React.FC<{
             >
               <tspan
                 dy={4.36}
-                x={conprops.bottomPanelPadding}
+                x={textX}
                 style={cardStyles.sectionHeadingStyle}
               >
                 {/* nbsp, not a plain space: the wrap indent budgets for
@@ -318,7 +356,7 @@ export const CardSvg: React.FC<{
               {props.wrapImmediateText.map((line, index) => (
                 <tspan
                   dy={index ? props.bodyTextStyle.fontSize * 1.1 : 0}
-                  x={index ? conprops.bottomPanelPadding : undefined}
+                  x={index ? textX : undefined}
                   key={index}
                 >
                   {line}
@@ -331,6 +369,7 @@ export const CardSvg: React.FC<{
 
           {!props.isScheme && props.wrapDuringText.length > 0 ? (
             <text
+              direction={direction}
               style={props.bodyTextStyle}
               y={
                 props.bottomPanelY +
@@ -343,7 +382,7 @@ export const CardSvg: React.FC<{
             >
               <tspan
                 dy={4.36}
-                x={conprops.bottomPanelPadding}
+                x={textX}
                 style={cardStyles.sectionHeadingStyle}
               >
                 {"DURING COMBAT:\u00a0"}
@@ -351,7 +390,7 @@ export const CardSvg: React.FC<{
               {props.wrapDuringText.map((line, index) => (
                 <tspan
                   dy={index ? props.bodyTextStyle.fontSize * 1.1 : 0}
-                  x={index ? conprops.bottomPanelPadding : undefined}
+                  x={index ? textX : undefined}
                   key={index}
                 >
                   {line}
@@ -364,6 +403,7 @@ export const CardSvg: React.FC<{
 
           {!props.isScheme && props.wrapAfterText.length > 0 ? (
             <text
+              direction={direction}
               style={props.bodyTextStyle}
               y={
                 props.bottomPanelY +
@@ -378,7 +418,7 @@ export const CardSvg: React.FC<{
             >
               <tspan
                 dy={4.36}
-                x={conprops.bottomPanelPadding}
+                x={textX}
                 style={cardStyles.sectionHeadingStyle}
               >
                 {"AFTER COMBAT:\u00a0"}
@@ -386,7 +426,7 @@ export const CardSvg: React.FC<{
               {props.wrapAfterText.map((line, index) => (
                 <tspan
                   dy={index ? props.bodyTextStyle.fontSize * 1.1 : 0}
-                  x={index ? conprops.bottomPanelPadding : undefined}
+                  x={index ? textX : undefined}
                   key={index}
                 >
                   {line}

@@ -17,6 +17,12 @@ export const getMeasureCanvas = (): MeasureCanvas | undefined => {
   return measureCanvas;
 };
 
+const RTL_CHARS = /[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFC]/;
+
+/** True when any of the strings holds Persian, Arabic or Hebrew letters. */
+export const isRtlText = (...texts: (string | null | undefined)[]): boolean =>
+  texts.some((text) => !!text && RTL_CHARS.test(text));
+
 export const cardConstants: CardConstantsType = {
   height: 88,
   width: 63,
@@ -302,6 +308,13 @@ export const roundNumber = (number: number, roundTo: number) => {
 
 export const calculateProps = (card: DeckImportCardType, canvas: MeasureCanvas) => ({
   isScheme: actions.isScheme(card.type),
+  rtl: isRtlText(
+    card.title,
+    card.basicText,
+    card.immediateText,
+    card.duringText,
+    card.afterText,
+  ),
   topPanelWidth: actions.topPanelWidth(),
   topPanelHeight: actions.topPanelHeight(card, canvas),
   bottomPanelWidth: actions.bottomPanelWidth(),
